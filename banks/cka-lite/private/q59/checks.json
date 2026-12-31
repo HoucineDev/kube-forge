@@ -1,0 +1,23 @@
+[
+  {
+    "id": "c2",
+    "desc": "Sidecar named log-shipper",
+    "kind": "k8s_jsonpath",
+    "points": 6,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[1].name}",
+    "equals": "log-shipper"
+  },
+  {
+    "id": "no-leg",
+    "desc": "Legacy sidecar name replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[1].name}",
+    "equals": "legacy-tailer",
+    "absent": true
+  }
+]

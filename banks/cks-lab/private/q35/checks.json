@@ -1,0 +1,22 @@
+[
+  {
+    "id": "nr",
+    "desc": "runAsNonRoot enforced",
+    "kind": "k8s_container_security",
+    "points": 6,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.dep}}",
+    "contains": "runAsNonRoot"
+  },
+  {
+    "id": "no-false",
+    "desc": "runAsNonRoot=false removed live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.dep}}",
+    "jsonpath": "{.spec.template.spec.securityContext.runAsNonRoot}",
+    "equals": "false",
+    "absent": true
+  }
+]

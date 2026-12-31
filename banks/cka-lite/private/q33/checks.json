@@ -1,0 +1,23 @@
+[
+  {
+    "id": "lr",
+    "desc": "LimitRange default memory matches",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "limitrange/default-limits",
+    "jsonpath": "{.spec.limits[0].default.memory}",
+    "equals": "{{.mem}}"
+  },
+  {
+    "id": "no-2gi",
+    "desc": "Excessive 2Gi LimitRange default removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "limitrange/default-limits",
+    "jsonpath": "{.spec.limits[0].default.memory}",
+    "equals": "2Gi",
+    "absent": true
+  }
+]

@@ -1,0 +1,31 @@
+[
+  {
+    "id": "np-exists",
+    "desc": "NetworkPolicy exists",
+    "kind": "k8s_exists",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/{{.policy}}"
+  },
+  {
+    "id": "np-type",
+    "desc": "Blocks Ingress",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/{{.policy}}",
+    "jsonpath": "{.spec.policyTypes[*]}",
+    "contains": "Ingress"
+  },
+  {
+    "id": "no-egress-drift",
+    "desc": "Unexpected Egress policyType removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/{{.policy}}",
+    "jsonpath": "{.spec.policyTypes[*]}",
+    "contains": "Egress",
+    "absent": true
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "pdb",
+    "desc": "PDB minAvailable is 1",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "pdb/{{.pdb}}",
+    "jsonpath": "{.spec.minAvailable}",
+    "equals": "1"
+  },
+  {
+    "id": "no-zero",
+    "desc": "Zero minAvailable replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pdb/{{.pdb}}",
+    "jsonpath": "{.spec.minAvailable}",
+    "equals": "0",
+    "absent": true
+  }
+]

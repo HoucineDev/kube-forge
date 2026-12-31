@@ -1,0 +1,23 @@
+[
+  {
+    "id": "ip",
+    "desc": "imagePullPolicy is IfNotPresent",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.dep}}",
+    "jsonpath": "{.spec.template.spec.containers[0].imagePullPolicy}",
+    "equals": "IfNotPresent"
+  },
+  {
+    "id": "no-alw",
+    "desc": "imagePullPolicy=Always replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.dep}}",
+    "jsonpath": "{.spec.template.spec.containers[0].imagePullPolicy}",
+    "equals": "Always",
+    "absent": true
+  }
+]

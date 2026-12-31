@@ -1,0 +1,32 @@
+[
+  {
+    "id": "gw",
+    "desc": "Attached to forge-gw",
+    "kind": "k8s_gateway_route",
+    "points": 6,
+    "namespace": "{{.namespace}}",
+    "resource": "{{.route}}",
+    "equals": "forge-gw"
+  },
+  {
+    "id": "hdr",
+    "desc": "HTTPRoute matches x-env request header",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "httproute/{{.route}}",
+    "jsonpath": "{.spec.rules[0].matches[0].headers[0].name}",
+    "equals": "x-env"
+  },
+  {
+    "id": "no-stg",
+    "desc": "Staging Gateway parentRef removed live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "httproute/{{.route}}",
+    "jsonpath": "{.spec.parentRefs[0].name}",
+    "equals": "staging-gw",
+    "absent": true
+  }
+]

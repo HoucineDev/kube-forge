@@ -1,0 +1,28 @@
+[
+  {
+    "id": "crd-exists",
+    "desc": "CRD exists",
+    "kind": "k8s_exists",
+    "points": 3,
+    "resource": "crd/{{.plural}}.{{.group}}"
+  },
+  {
+    "id": "crd-scope",
+    "desc": "CRD scope is Namespaced",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "resource": "crd/{{.plural}}.{{.group}}",
+    "jsonpath": "{.spec.scope}",
+    "equals": "Namespaced"
+  },
+  {
+    "id": "no-cluster",
+    "desc": "Cluster scope removed from live CRD",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "resource": "crd/{{.plural}}.{{.group}}",
+    "jsonpath": "{.spec.scope}",
+    "equals": "Cluster",
+    "absent": true
+  }
+]

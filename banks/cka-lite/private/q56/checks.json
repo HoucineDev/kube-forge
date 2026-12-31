@@ -1,0 +1,31 @@
+[
+  {
+    "id": "s",
+    "desc": "StatefulSet exists",
+    "kind": "k8s_exists",
+    "points": 3,
+    "namespace": "{{.namespace}}",
+    "resource": "statefulset/{{.sts}}"
+  },
+  {
+    "id": "sn",
+    "desc": "serviceName matches headless svc",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "statefulset/{{.sts}}",
+    "jsonpath": "{.spec.serviceName}",
+    "equals": "{{.sts}}-svc"
+  },
+  {
+    "id": "no-bad",
+    "desc": "Wrong headless serviceName removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "statefulset/{{.sts}}",
+    "jsonpath": "{.spec.serviceName}",
+    "equals": "wrong-headless-svc",
+    "absent": true
+  }
+]

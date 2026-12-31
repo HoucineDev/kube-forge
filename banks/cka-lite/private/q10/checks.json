@@ -1,0 +1,21 @@
+[
+  {
+    "id": "pc-val",
+    "desc": "PriorityClass value matches",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "resource": "priorityclass/{{.pc}}",
+    "jsonpath": "{.value}",
+    "equals": "{{.value}}"
+  },
+  {
+    "id": "no-500",
+    "desc": "Low priority value 500 replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "resource": "priorityclass/{{.pc}}",
+    "jsonpath": "{.value}",
+    "equals": "500",
+    "absent": true
+  }
+]

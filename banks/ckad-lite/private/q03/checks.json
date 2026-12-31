@@ -1,0 +1,43 @@
+[
+  {
+    "id": "type",
+    "desc": "Secret is Opaque",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "secret/{{.secret}}",
+    "jsonpath": "{.type}",
+    "equals": "Opaque"
+  },
+  {
+    "id": "key-in-file",
+    "desc": "Required key exists in live Secret",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "secret/{{.secret}}",
+    "jsonpath": "{.data}",
+    "contains": "{{.key}}"
+  },
+  {
+    "id": "no-legacy-file",
+    "desc": "LEGACY_TOKEN removed from live Secret",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "secret/{{.secret}}",
+    "jsonpath": "{.data}",
+    "contains": "LEGACY_TOKEN",
+    "absent": true
+  },
+  {
+    "id": "no-legacy-live",
+    "desc": "LEGACY_TOKEN absent from live Secret",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "secret/{{.secret}}",
+    "jsonpath": "{.data.LEGACY_TOKEN}",
+    "absent": true
+  }
+]

@@ -1,0 +1,21 @@
+[
+  {
+    "id": "ready",
+    "desc": "All replicas ready",
+    "kind": "k8s_replicas_ready",
+    "points": 6,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.app}}",
+    "equals": "{{.replicas}}"
+  },
+  {
+    "id": "manifest",
+    "desc": "Deployment spec.replicas matches target",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.app}}",
+    "jsonpath": "{.spec.replicas}",
+    "equals": "{{.replicas}}"
+  }
+]

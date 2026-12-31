@@ -1,0 +1,33 @@
+[
+  {
+    "id": "mu",
+    "desc": "maxUnavailable matches required setting",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.deploy}}",
+    "jsonpath": "{.spec.strategy.rollingUpdate.maxUnavailable}",
+    "equals": "{{.maxUnavail}}"
+  },
+  {
+    "id": "no-100",
+    "desc": "maxUnavailable=100% replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.deploy}}",
+    "jsonpath": "{.spec.strategy.rollingUpdate.maxUnavailable}",
+    "equals": "100%",
+    "absent": true
+  },
+  {
+    "id": "struct",
+    "desc": "Deployment uses RollingUpdate strategy",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.deploy}}",
+    "jsonpath": "{.spec.strategy.type}",
+    "equals": "RollingUpdate"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "t",
+    "desc": "Service type is NodePort",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "svc/{{.svc}}",
+    "jsonpath": "{.spec.type}",
+    "equals": "NodePort"
+  },
+  {
+    "id": "no-cip",
+    "desc": "ClusterIP type replaced with NodePort live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "service/{{.svc}}",
+    "jsonpath": "{.spec.type}",
+    "equals": "ClusterIP",
+    "absent": true
+  }
+]

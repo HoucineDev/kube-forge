@@ -1,0 +1,23 @@
+[
+  {
+    "id": "tok",
+    "desc": "Pod disables SA token automount",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.automountServiceAccountToken}",
+    "equals": "false"
+  },
+  {
+    "id": "no-true",
+    "desc": "Pod token automount=true removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.automountServiceAccountToken}",
+    "equals": "true",
+    "absent": true
+  }
+]

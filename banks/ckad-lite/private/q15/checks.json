@@ -1,0 +1,30 @@
+[
+  {
+    "id": "hl",
+    "desc": "Service is headless (clusterIP: None)",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "svc/{{.svc}}",
+    "jsonpath": "{.spec.clusterIP}",
+    "equals": "None"
+  },
+  {
+    "id": "port-intact",
+    "desc": "Headless Service preserves port 5432",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "service/{{.svc}}",
+    "jsonpath": "{.spec.ports[0].port}",
+    "equals": "5432"
+  },
+  {
+    "id": "struct",
+    "desc": "Headless Service exists in live cluster",
+    "kind": "k8s_exists",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "service/{{.svc}}"
+  }
+]

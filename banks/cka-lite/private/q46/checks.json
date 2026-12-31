@@ -1,0 +1,29 @@
+[
+  {
+    "id": "deny-kept",
+    "desc": "default-deny-ingress remains enforced",
+    "kind": "k8s_netpol_exists",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/default-deny-ingress",
+    "contains": "Ingress"
+  },
+  {
+    "id": "no-wrong",
+    "desc": "Wrong peer role removed live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/allow-frontend",
+    "jsonpath": "{.spec.ingress[0].from[0].podSelector.matchLabels.role}",
+    "equals": "wrong-role",
+    "absent": true
+  },
+  {
+    "id": "behavior",
+    "desc": "Allows frontend->api:8080 and blocks admin:9090 & db",
+    "kind": "script",
+    "points": 4,
+    "script": "check_netpol.sh"
+  }
+]

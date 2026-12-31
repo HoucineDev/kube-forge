@@ -1,0 +1,39 @@
+[
+  {
+    "id": "role",
+    "desc": "NetworkPolicy allows expected role",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/{{.policy}}",
+    "jsonpath": "{.spec.ingress[0].from[0].podSelector.matchLabels.role}",
+    "equals": "{{.role}}"
+  },
+  {
+    "id": "no-bad",
+    "desc": "Untrusted role removed live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/{{.policy}}",
+    "jsonpath": "{.spec.ingress[0].from[0].podSelector.matchLabels.role}",
+    "equals": "untrusted",
+    "absent": true
+  },
+  {
+    "id": "struct",
+    "desc": "NetworkPolicy enforces Ingress",
+    "kind": "k8s_netpol_exists",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/{{.policy}}",
+    "contains": "Ingress"
+  },
+  {
+    "id": "behavior",
+    "desc": "Allows web-client and blocks rogue-client",
+    "kind": "script",
+    "points": 3,
+    "script": "check_isolation.sh"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sl",
+    "desc": "emptyDir sizeLimit is 64Mi",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.volumes[0].emptyDir.sizeLimit}",
+    "equals": "64Mi"
+  },
+  {
+    "id": "no-10g",
+    "desc": "Unbounded 10Gi emptyDir sizeLimit replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.volumes[0].emptyDir.sizeLimit}",
+    "equals": "10Gi",
+    "absent": true
+  }
+]

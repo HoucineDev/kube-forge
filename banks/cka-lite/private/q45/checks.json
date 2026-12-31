@@ -1,0 +1,23 @@
+[
+  {
+    "id": "e",
+    "desc": "externalName matches target",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "svc/{{.svc}}",
+    "jsonpath": "{.spec.externalName}",
+    "equals": "{{.target}}"
+  },
+  {
+    "id": "no-leg",
+    "desc": "Legacy externalName removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "service/{{.svc}}",
+    "jsonpath": "{.spec.externalName}",
+    "equals": "legacy.invalid.example",
+    "absent": true
+  }
+]

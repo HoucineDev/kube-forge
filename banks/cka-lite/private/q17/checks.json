@@ -1,0 +1,32 @@
+[
+  {
+    "id": "ep",
+    "desc": "Service has ready endpoint",
+    "kind": "k8s_service_endpoints",
+    "points": 3,
+    "namespace": "{{.namespace}}",
+    "resource": "{{.svc}}",
+    "equals": "1"
+  },
+  {
+    "id": "no-typo",
+    "desc": "Typoed selector removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "service/{{.svc}}",
+    "jsonpath": "{.spec.selector.app}",
+    "equals": "api-typo",
+    "absent": true
+  },
+  {
+    "id": "tp",
+    "desc": "targetPort matches backend containerPort 8080",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "service/{{.svc}}",
+    "jsonpath": "{.spec.ports[0].targetPort}",
+    "equals": "8080"
+  }
+]

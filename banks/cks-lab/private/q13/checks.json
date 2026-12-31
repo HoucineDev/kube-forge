@@ -1,0 +1,23 @@
+[
+  {
+    "id": "q",
+    "desc": "secrets cap is 5",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "resourcequota/secrets-cap",
+    "jsonpath": "{.spec.hard.secrets}",
+    "equals": "5"
+  },
+  {
+    "id": "no-100",
+    "desc": "Loose 100 secrets quota removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "resourcequota/secrets-cap",
+    "jsonpath": "{.spec.hard.secrets}",
+    "equals": "100",
+    "absent": true
+  }
+]

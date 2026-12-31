@@ -1,0 +1,23 @@
+[
+  {
+    "id": "p",
+    "desc": "Readiness probe path is /",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].readinessProbe.httpGet.path}",
+    "equals": "/"
+  },
+  {
+    "id": "no-bad",
+    "desc": "Broken readinessProbe path removed live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].readinessProbe.httpGet.path}",
+    "equals": "/broken-ready",
+    "absent": true
+  }
+]

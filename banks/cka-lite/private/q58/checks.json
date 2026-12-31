@@ -1,0 +1,33 @@
+[
+  {
+    "id": "ic",
+    "desc": "initContainer named prepare",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.initContainers[0].name}",
+    "equals": "prepare"
+  },
+  {
+    "id": "p",
+    "desc": "Pod is Running",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.status.phase}",
+    "equals": "Running"
+  },
+  {
+    "id": "no-old",
+    "desc": "Broken initContainer name replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.initContainers[0].name}",
+    "equals": "broken-init",
+    "absent": true
+  }
+]

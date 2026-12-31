@@ -1,0 +1,22 @@
+[
+  {
+    "id": "np",
+    "desc": "Enforces Egress policyType",
+    "kind": "k8s_netpol_exists",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "default-deny-egress",
+    "contains": "Egress"
+  },
+  {
+    "id": "no-in",
+    "desc": "Drifted Ingress policyType removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/default-deny-egress",
+    "jsonpath": "{.spec.policyTypes[*]}",
+    "contains": "Ingress",
+    "absent": true
+  }
+]

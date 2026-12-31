@@ -1,0 +1,31 @@
+[
+  {
+    "id": "comp",
+    "desc": "Job completions matches required count",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "job/{{.job}}",
+    "jsonpath": "{.spec.completions}",
+    "equals": "{{.completions}}"
+  },
+  {
+    "id": "no-one",
+    "desc": "Single completion count replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "job/{{.job}}",
+    "jsonpath": "{.spec.completions}",
+    "equals": "1",
+    "absent": true
+  },
+  {
+    "id": "struct",
+    "desc": "Job exists in live cluster",
+    "kind": "k8s_exists",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "job/{{.job}}"
+  }
+]

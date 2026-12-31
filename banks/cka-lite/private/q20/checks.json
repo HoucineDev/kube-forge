@@ -1,0 +1,23 @@
+[
+  {
+    "id": "tp",
+    "desc": "targetPort is 8080",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "svc/{{.svc}}",
+    "jsonpath": "{.spec.ports[0].targetPort}",
+    "equals": "8080"
+  },
+  {
+    "id": "no-9999",
+    "desc": "Broken targetPort 9999 removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "service/{{.svc}}",
+    "jsonpath": "{.spec.ports[0].targetPort}",
+    "equals": "9999",
+    "absent": true
+  }
+]

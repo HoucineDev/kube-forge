@@ -1,0 +1,23 @@
+[
+  {
+    "id": "rq-pods",
+    "desc": "Pod hard limit matches",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "resourcequota/{{.quota}}",
+    "jsonpath": "{.spec.hard.pods}",
+    "equals": "{{.pods}}"
+  },
+  {
+    "id": "no-100",
+    "desc": "Overly loose 100 pod quota removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "resourcequota/{{.quota}}",
+    "jsonpath": "{.spec.hard.pods}",
+    "equals": "100",
+    "absent": true
+  }
+]

@@ -1,0 +1,370 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Ensure common macOS / OrbStack / Homebrew paths are available even in non-login shells.
+for p in "$HOME/.orbstack/bin" "/opt/homebrew/bin" "/usr/local/bin" "$HOME/.local/bin"; do
+  if [ -d "$p" ]; then
+    case ":$PATH:" in
+      *":$p:"*) ;;
+      *) export PATH="$p:$PATH" ;;
+    esac
+  fi
+done
+
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+cd "$SCRIPT_DIR"
+
+banner() {
+  printf '\033[36m'
+  cat <<'ART'
+  _          _                  __                      
+ | | ___   _| |__   ___        / _| ___  _ __ __ _  ___ 
+ | |/ / | | | '_ \ / _ \ _____| |_ / _ \| '__/ _` |/ _ \
+ |   <| |_| | |_) |  __/_____|  _| (_) | | | (_| |  __/
+ |_|\_\\__,_|_.__/ \___|      |_|  \___/|_|  \__, |\___|
+                                             |___/      
+ART
+  printf '\033[0m'
+  printf '  CKA · CKAD · CKS · KCNA · KCSA · CAPSTONE  |  243 original tasks\n\n'
+}
+
+ensure_docker() {
+  if docker info >/dev/null 2>&1; then
+    return 0
+  fi
+  if command -v orbctl >/dev/null 2>&1; then
+    echo "Starting OrbStack..."
+    orbctl start >/dev/null 2>&1 || true
+    for _ in $(seq 1 20); do
+      docker info >/dev/null 2>&1 && return 0
+      sleep 1
+    done
+  fi
+  if command -v colima >/dev/null 2>&1; then
+    mem_gb=4
+    cpu_cnt=4
+    if [ "$(uname -s)" = "Darwin" ]; then
+      total_bytes="$(sysctl -n hw.memsize 2>/dev/null || echo 0)"
+      if [ "$total_bytes" -gt 0 ] && [ "$total_bytes" -le 9000000000 ]; then
+        cpu_cnt=2
+        mem_gb=4
+      fi
+    fi
+    echo "==> Starting Colima VM (--cpu ${cpu_cnt} --memory ${mem_gb})..."
+    colima start --cpu "$cpu_cnt" --memory "$mem_gb"
+    for _ in $(seq 1 30); do
+      docker info >/dev/null 2>&1 && return 0
+      sleep 1
+    done
+  fi
+  echo "Error: Docker is not reachable. Install/start OrbStack (brew install --cask orbstack), Colima (colima start), or Docker Desktop." >&2
+  exit 1
+}
+
+compose() {
+  if docker compose version >/dev/null 2>&1; then
+    docker compose "$@"
+  elif command -v docker-compose >/dev/null 2>&1; then
+    docker-compose "$@"
+  else
+    echo "Error: neither 'docker compose' plugin nor 'docker-compose' was found." >&2
+    exit 1
+  fi
+}
+
+cmd=${1:-help}
+profile="lite"
+if [ "${2:-}" = "--profile" ] && [ -n "${3:-}" ]; then
+  profile="$3"
+fi
+
+case "$cmd" in
+  doctor)
+    banner
+    echo "kube-forge preflight"
+    echo "os/arch : $(uname -s)/$(uname -m)"
+    dver="$(docker version --format '{{.Server.Version}}' 2>/dev/null | tr -d '[:space:]' || true)"
+    echo "docker  : ${dver:-NOT REACHABLE}"
+    cver="$(docker compose version --short 2>/dev/null | tr -d '[:space:]' || true)"
+    if [ -z "$cver" ] && command -v docker-compose >/dev/null 2>&1; then
+      cver="$(docker-compose version --short 2>/dev/null | tr -d '[:space:]' || true) (standalone — add cliPluginsExtraDirs to ~/.docker/config.json)"
+    fi
+    echo "compose : ${cver:-MISSING}"
+    if command -v colima >/dev/null 2>&1; then
+      colima status >/dev/null 2>&1 && echo "colima  : running" || echo "colima  : installed (stopped — run: colima start --cpu 4 --memory 4)"
+    fi
+    echo "apple   : $(container --version 2>/dev/null || echo 'not installed')"
+    echo "go      : $(go version 2>/dev/null || echo 'optional (Docker builds backend)')"
+    echo "node    : $(node --version 2>/dev/null || echo 'optional (Docker builds UI)')"
+    echo "python3 : $(python3 --version 2>/dev/null || echo 'MISSING (needed for validate/PTY)')"
+    echo "profile : ${profile} (lite=k3s+xterm.js+noVNC, apple=macOS native container CLI, full=kind)"
+    ;;
+  test)
+    go test -v ./...
+    ;;
+  validate)
+    python3 scripts/validate_banks.py
+    ;;
+  build)
+    mkdir -p bin
+    KF_VERSION="$(tr -d '[:space:]' < VERSION 2>/dev/null || echo 0.7.1)"
+    KF_COMMIT="$(git rev-parse --short=7 HEAD 2>/dev/null || true)"
+    KF_CHANNEL="$(git rev-parse --abbrev-ref HEAD 2>/dev/null | grep -q '^dev$' && echo nightly || echo stable)"
+    KF_BUILT_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    LDFLAGS="-X kube-forge/internal/updater.DefaultVersion=${KF_VERSION} -X kube-forge/internal/updater.DefaultCommit=${KF_COMMIT} -X kube-forge/internal/updater.DefaultChannel=${KF_CHANNEL} -X kube-forge/internal/updater.DefaultBuiltAt=${KF_BUILT_AT}"
+    go build -ldflags="$LDFLAGS" -o bin/kf-server ./cmd/kf-server
+    go build -o bin/kf-proxy ./cmd/kf-proxy
+    echo "Built bin/kf-server (${KF_VERSION}/${KF_COMMIT:-dev}) and bin/kf-proxy"
+    ;;
+  update)
+    banner
+    check_only=0
+    upd_branch=""
+    upd_profile="auto"
+    force_upd=0
+    shift || true
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        --check) check_only=1 ;;
+        --branch) shift; upd_branch="${1:-}" ;;
+        --branch=*) upd_branch="${1#*=}" ;;
+        --profile) shift; upd_profile="${1:-auto}" ;;
+        --profile=*) upd_profile="${1#*=}" ;;
+        --force) force_upd=1 ;;
+      esac
+      shift || true
+    done
+    if [ ! -d .git ]; then
+      echo "Error: kube-forge OTA update requires a git installation at $SCRIPT_DIR" >&2
+      exit 1
+    fi
+    if [ -z "$upd_branch" ]; then
+      upd_branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo main)"
+      [ "$upd_branch" = "HEAD" ] && upd_branch="main"
+    fi
+    PREV_SHA="$(git rev-parse --short=7 HEAD)"
+    echo "==> Checking updates for branch '${upd_branch}' (current: ${PREV_SHA})..."
+    # Tag-cloned installs (install.sh --branch vX.Y.Z) pin remote.origin.fetch to one tag,
+    # so fetching a branch only updates FETCH_HEAD unless we pass an explicit refspec.
+    if ! git config --get-all remote.origin.fetch 2>/dev/null | grep -q 'refs/heads/\*'; then
+      git config --add remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*" 2>/dev/null || true
+    fi
+    git fetch --tags origin "+refs/heads/${upd_branch}:refs/remotes/origin/${upd_branch}"
+    REMOTE_REF="refs/remotes/origin/${upd_branch}"
+    REMOTE_SHA="$(git rev-parse --short=7 "$REMOTE_REF")"
+    if [ "$PREV_SHA" = "$REMOTE_SHA" ]; then
+      echo "  ✓ Already up to date (${PREV_SHA})."
+      exit 0
+    fi
+    echo "==> Update available: ${PREV_SHA} -> ${REMOTE_SHA}"
+    echo "    Latest fixes & improvements:"
+    git log --no-merges --pretty='      • %h %s' "HEAD..${REMOTE_REF}" | head -n 15
+    if [ "$check_only" -eq 1 ]; then
+      exit 10
+    fi
+    if [ "$force_upd" -eq 0 ] && ! git diff --quiet; then
+      echo "Error: working tree has modified tracked files. Commit/stash them or re-run with --force." >&2
+      exit 1
+    fi
+    echo "==> Pulling fast-forward update..."
+    CUR_BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo HEAD)"
+    if [ "$CUR_BRANCH" = "HEAD" ]; then
+      if git merge-base --is-ancestor HEAD "$REMOTE_REF" 2>/dev/null; then
+        git checkout -B "$upd_branch" "$REMOTE_REF"
+      else
+        git branch -f "$upd_branch" "$REMOTE_REF"
+        git checkout "$upd_branch"
+      fi
+    elif [ "$CUR_BRANCH" != "$upd_branch" ]; then
+      git checkout "$upd_branch" 2>/dev/null || git checkout -B "$upd_branch" "$REMOTE_REF"
+      git merge --ff-only "$REMOTE_REF"
+    else
+      git merge --ff-only "$REMOTE_REF"
+    fi
+    echo "==> Validating question banks (with automatic rollback on failure)..."
+    if ! python3 scripts/validate_banks.py; then
+      echo "ERROR: Validation failed! Rolling back to ${PREV_SHA}..." >&2
+      git reset --hard "$PREV_SHA"
+      exit 1
+    fi
+    export KF_VERSION="$(tr -d '[:space:]' < VERSION 2>/dev/null || echo 0.7.1)"
+    export KF_COMMIT="$(git rev-parse --short=7 HEAD)"
+    export KF_CHANNEL="$( [ "$upd_branch" = "dev" ] && echo nightly || echo stable )"
+    export KF_BUILT_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    if [ "$upd_profile" = "auto" ]; then
+      if command -v container >/dev/null 2>&1 && container list 2>/dev/null | grep -q kube-forge-server; then
+        upd_profile="apple"
+      elif docker ps --format '{{.Names}}' 2>/dev/null | grep -q kube-forge-full; then
+        upd_profile="full"
+      elif docker ps --format '{{.Names}}' 2>/dev/null | grep -q kube-forge-kf-server; then
+        upd_profile="lite"
+      else
+        upd_profile="local"
+      fi
+    fi
+    echo "==> Applying update for mode: ${upd_profile}"
+    case "$upd_profile" in
+      apple)
+        bash "$SCRIPT_DIR/deploy/apple/up.sh" --rebuild
+        ;;
+      full)
+        ensure_docker
+        compose -f deploy/full/compose.yaml up -d --build kf-server
+        ;;
+      lite)
+        ensure_docker
+        compose -f deploy/k3s/compose.yaml up -d --build kf-server
+        ;;
+      local)
+        if command -v go >/dev/null 2>&1; then
+          LDFLAGS="-X kube-forge/internal/updater.DefaultVersion=${KF_VERSION} -X kube-forge/internal/updater.DefaultCommit=${KF_COMMIT} -X kube-forge/internal/updater.DefaultChannel=${KF_CHANNEL} -X kube-forge/internal/updater.DefaultBuiltAt=${KF_BUILT_AT}"
+          mkdir -p bin
+          go build -ldflags="$LDFLAGS" -o bin/kf-server ./cmd/kf-server
+          go build -o bin/kf-proxy ./cmd/kf-proxy
+        fi
+        curl -sf -X POST http://127.0.0.1:8090/api/update/reload-banks >/dev/null 2>&1 || true
+        ;;
+    esac
+    echo "  ✓ OTA update complete: ${PREV_SHA} -> ${KF_COMMIT} (v${KF_VERSION})"
+    if curl -sf http://127.0.0.1:8090/api/ready >/dev/null 2>&1; then
+      echo "  ✓ Live server verified at http://localhost:8090"
+    fi
+    ;;
+  dev)
+    banner
+    # Foolproof UI check: rebuild web/dist automatically if missing or tainted by dev Pages VITE_BASE.
+    if [ ! -f web/dist/index.html ] || grep -q '/kube-forge/assets/' web/dist/index.html 2>/dev/null; then
+      if command -v npm >/dev/null 2>&1 && [ -d web/node_modules ]; then
+        echo "==> Rebuilding web/dist for local root path (/)..."
+        (cd web && npm run build)
+      fi
+    fi
+    # Rebuild kf-server binary cleanly with current version/commit metadata.
+    if [ ! -x bin/kf-server ] || [ "${2:-}" = "--rebuild" ]; then
+      "$SCRIPT_DIR/kf" build
+    fi
+    # Pick a free port automatically if :8090 is already taken (e.g. Docker / Apple stack running).
+    DEV_PORT="8090"
+    if command -v lsof >/dev/null 2>&1 && lsof -nP -iTCP:8090 -sTCP:LISTEN >/dev/null 2>&1; then
+      for p in 8095 8096 8097 8098 8099; do
+        if ! lsof -nP -iTCP:"$p" -sTCP:LISTEN >/dev/null 2>&1; then
+          DEV_PORT="$p"
+          echo "==> Port 8090 is already in use — launching on http://localhost:${DEV_PORT}"
+          break
+        fi
+      done
+    fi
+    for arg in "${@:2}"; do
+      if [ "$arg" = "--test-ota" ]; then
+        export KF_COMMIT="0000000"
+        echo "==> OTA preview mode enabled (KF_COMMIT=0000000)"
+      fi
+    done
+    export KF_LISTEN="${KF_LISTEN:-127.0.0.1:${DEV_PORT}}"
+    echo "==> Open: http://${KF_LISTEN}"
+    exec ./bin/kf-server
+    ;;
+  up)
+    banner
+    if [ "$profile" = "apple" ] || { [ "$profile" = "lite" ] && ! docker info >/dev/null 2>&1 && ! command -v orbctl >/dev/null 2>&1 && ! command -v colima >/dev/null 2>&1 && command -v container >/dev/null 2>&1; }; then
+      exec bash "$SCRIPT_DIR/deploy/apple/up.sh"
+    fi
+    ensure_docker
+    if [ -n "${KF_EXTRA_CA_CERT:-}" ]; then
+      if [ ! -f "$KF_EXTRA_CA_CERT" ]; then
+        echo "Error: KF_EXTRA_CA_CERT file not found: $KF_EXTRA_CA_CERT" >&2
+        exit 1
+      fi
+      mkdir -p deploy/certs
+      cp "$KF_EXTRA_CA_CERT" deploy/certs/corp-ca.crt
+      echo "Copied corporate/VPN CA cert into deploy/certs/corp-ca.crt"
+    fi
+    if [ "${KF_CURL_INSECURE:-0}" = "1" ]; then
+      echo "WARNING: KF_CURL_INSECURE=1 — TLS verification disabled for Docker build downloads." >&2
+    fi
+    export KF_VERSION="$(tr -d '[:space:]' < VERSION 2>/dev/null || echo 0.7.1)"
+    export KF_COMMIT="$(git rev-parse --short=7 HEAD 2>/dev/null || true)"
+    export KF_CHANNEL="$(git rev-parse --abbrev-ref HEAD 2>/dev/null | grep -q '^dev$' && echo nightly || echo stable)"
+    export KF_BUILT_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    if [ "$profile" = "full" ]; then
+      compose -f deploy/full/compose.yaml up -d --build
+    else
+      compose -f deploy/k3s/compose.yaml up -d --build
+    fi
+    echo "Waiting for kube-forge API & k3s cluster at http://localhost:8090 ..."
+    for _ in $(seq 1 60); do
+      if curl -sf http://127.0.0.1:8090/api/ready 2>/dev/null | grep -q '"clusterReady":true'; then
+        echo ""
+        echo "kube-forge (${profile}) is READY at http://localhost:8090"
+        exit 0
+      fi
+      sleep 2
+    done
+    echo "kube-forge (${profile}) started at http://localhost:8090 (still warming up k3s)"
+    ;;
+  down)
+    compose -f deploy/k3s/compose.yaml down --remove-orphans 2>/dev/null || true
+    compose -f deploy/full/compose.yaml down --remove-orphans 2>/dev/null || true
+    bash "$SCRIPT_DIR/deploy/apple/down.sh" 2>/dev/null || true
+    ;;
+  status)
+    echo "=== kube-forge containers ==="
+    compose -f deploy/k3s/compose.yaml ps 2>/dev/null || true
+    echo "=== memory usage ==="
+    docker stats --no-stream --format "{{.Name}}: {{.MemUsage}}" 2>/dev/null | grep kube-forge || true
+    echo "=== readiness ==="
+    curl -sf http://127.0.0.1:8090/api/ready || echo "API not reachable on :8090"
+    echo ""
+    ;;
+  logs)
+    svc=${2:-kf-server}
+    if docker compose version >/dev/null 2>&1; then
+      exec docker compose -f deploy/k3s/compose.yaml logs -f --tail=100 "$svc"
+    fi
+    exec docker-compose -f deploy/k3s/compose.yaml logs -f --tail=100 "$svc"
+    ;;
+  topology-up)
+    ensure_docker
+    compose -f deploy/topology/docker-compose.yml up -d
+    echo "Topology stack started — Gateway http://localhost:8088/healthz | Prometheus http://localhost:9099"
+    ;;
+  topology-down)
+    compose -f deploy/topology/docker-compose.yml down --remove-orphans 2>/dev/null || true
+    ;;
+  topology-status)
+    compose -f deploy/topology/docker-compose.yml ps 2>/dev/null || true
+    ;;
+  reset-state)
+    rm -rf .data
+    echo "Cleared local .data state directory"
+    ;;
+  setup-updater)
+    banner
+    echo "==> Registering one-click kube-forge://update Terminal handler..."
+    bash "$SCRIPT_DIR/scripts/register-protocol.sh"
+    ;;
+  uninstall)
+    banner
+    echo "Removing kube-forge containers, volumes, and images..."
+    compose -f deploy/k3s/compose.yaml down -v --remove-orphans 2>/dev/null || true
+    compose -f deploy/full/compose.yaml down -v --remove-orphans 2>/dev/null || true
+    bash "$SCRIPT_DIR/deploy/apple/down.sh" --delete-cluster 2>/dev/null || true
+    docker rmi kube-forge-kf-server kube-forge-kf-proxy kube-forge-kf-desktop 2>/dev/null || true
+    rm -f "$HOME/.local/bin/kube-forge"
+    if [ "$SCRIPT_DIR" = "$HOME/.kube-forge" ]; then
+      rm -rf "$HOME/.kube-forge"
+    fi
+    echo "kube-forge removed cleanly."
+    ;;
+  *)
+    banner
+    echo "usage: kube-forge {doctor|validate|test|build|dev|up [--profile lite|apple|full]|update [--check|--profile lite|apple|full|--branch main|dev]|setup-updater|topology-up|topology-down|topology-status|down|status|logs [service]|reset-state|uninstall}"
+    exit 1
+    ;;
+esac

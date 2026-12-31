@@ -1,0 +1,23 @@
+[
+  {
+    "id": "s",
+    "desc": "Uses secretKeyRef for DB_PASSWORD",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].env[0].valueFrom.secretKeyRef.name}",
+    "equals": "{{.secret}}"
+  },
+  {
+    "id": "no-pt",
+    "desc": "Plaintext secret value removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].env[0].value}",
+    "contains": "HARDCODED_PLAINTEXT_SECRET",
+    "absent": true
+  }
+]

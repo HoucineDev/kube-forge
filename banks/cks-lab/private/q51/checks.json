@@ -1,0 +1,28 @@
+[
+  {
+    "id": "h",
+    "desc": "Covers /healthz*",
+    "kind": "file_contains",
+    "points": 3,
+    "path": "/opt/course/kf-audh-{{.tag}}.yaml",
+    "contains": "/healthz*",
+    "minLines": 8
+  },
+  {
+    "id": "n",
+    "desc": "Suppresses probes with level: None",
+    "kind": "file_contains",
+    "points": 3,
+    "path": "/opt/course/kf-audh-{{.tag}}.yaml",
+    "contains": "level: None"
+  },
+  {
+    "id": "no-rr",
+    "desc": "RequestResponse removed",
+    "kind": "file_contains",
+    "points": 1,
+    "path": "/opt/course/kf-audh-{{.tag}}.yaml",
+    "contains": "RequestResponse",
+    "absent": true
+  }
+]

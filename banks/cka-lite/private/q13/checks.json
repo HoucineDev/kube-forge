@@ -1,0 +1,43 @@
+[
+  {
+    "id": "tol-key",
+    "desc": "Toleration key matches",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.tolerations[0].key}",
+    "equals": "{{.taintKey}}"
+  },
+  {
+    "id": "tol-val",
+    "desc": "Toleration value matches",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.tolerations[0].value}",
+    "equals": "{{.taintVal}}"
+  },
+  {
+    "id": "tol-eff",
+    "desc": "Toleration effect is NoSchedule",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.tolerations[0].effect}",
+    "equals": "NoSchedule"
+  },
+  {
+    "id": "no-wrong",
+    "desc": "Wrong toleration key removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.tolerations[0].key}",
+    "equals": "wrong-key",
+    "absent": true
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "p",
+    "desc": "privileged is false",
+    "kind": "k8s_jsonpath",
+    "points": 6,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].securityContext.privileged}",
+    "equals": "false"
+  },
+  {
+    "id": "no-true",
+    "desc": "privileged=true removed live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].securityContext.privileged}",
+    "equals": "true",
+    "absent": true
+  }
+]

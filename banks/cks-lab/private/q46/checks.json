@@ -1,0 +1,23 @@
+[
+  {
+    "id": "s",
+    "desc": "Pull secret attached to SA",
+    "kind": "k8s_jsonpath",
+    "points": 6,
+    "namespace": "{{.namespace}}",
+    "resource": "sa/{{.sa}}",
+    "jsonpath": "{.imagePullSecrets[0].name}",
+    "equals": "{{.secret}}"
+  },
+  {
+    "id": "no-stale",
+    "desc": "Stale imagePullSecret removed live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "serviceaccount/{{.sa}}",
+    "jsonpath": "{.imagePullSecrets[0].name}",
+    "equals": "stale-regcred",
+    "absent": true
+  }
+]

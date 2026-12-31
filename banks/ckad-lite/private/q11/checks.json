@@ -1,0 +1,33 @@
+[
+  {
+    "id": "lim",
+    "desc": "Memory limit updated",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].resources.limits.memory}",
+    "equals": "{{.memLim}}"
+  },
+  {
+    "id": "req",
+    "desc": "Memory request preserved at 32Mi",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].resources.requests.memory}",
+    "equals": "32Mi"
+  },
+  {
+    "id": "struct",
+    "desc": "Undersized 32Mi memory limit replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].resources.limits.memory}",
+    "equals": "32Mi",
+    "absent": true
+  }
+]

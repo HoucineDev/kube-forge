@@ -1,0 +1,31 @@
+[
+  {
+    "id": "init-name",
+    "desc": "initContainer renamed to required name",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.initContainers[0].name}",
+    "equals": "{{.initName}}"
+  },
+  {
+    "id": "no-legacy",
+    "desc": "Legacy initContainer name replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.initContainers[0].name}",
+    "equals": "legacy-init",
+    "absent": true
+  },
+  {
+    "id": "struct",
+    "desc": "Pod exists in live cluster",
+    "kind": "k8s_exists",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}"
+  }
+]

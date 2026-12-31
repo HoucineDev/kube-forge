@@ -1,0 +1,23 @@
+[
+  {
+    "id": "lim",
+    "desc": "Memory limit is 128Mi",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.dep}}",
+    "jsonpath": "{.spec.template.spec.containers[0].resources.limits.memory}",
+    "equals": "128Mi"
+  },
+  {
+    "id": "no-32",
+    "desc": "Undersized 32Mi memory limit replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.dep}}",
+    "jsonpath": "{.spec.template.spec.containers[0].resources.limits.memory}",
+    "equals": "32Mi",
+    "absent": true
+  }
+]

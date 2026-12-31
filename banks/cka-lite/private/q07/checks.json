@@ -1,0 +1,30 @@
+[
+  {
+    "id": "sc-bind",
+    "desc": "Uses WaitForFirstConsumer",
+    "kind": "k8s_jsonpath",
+    "points": 3,
+    "resource": "storageclass/{{.sc}}",
+    "jsonpath": "{.volumeBindingMode}",
+    "equals": "WaitForFirstConsumer"
+  },
+  {
+    "id": "sc-rec",
+    "desc": "Uses expected reclaimPolicy",
+    "kind": "k8s_jsonpath",
+    "points": 3,
+    "resource": "storageclass/{{.sc}}",
+    "jsonpath": "{.reclaimPolicy}",
+    "equals": "{{.reclaim}}"
+  },
+  {
+    "id": "no-imm",
+    "desc": "Immediate binding mode removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "resource": "storageclass/{{.sc}}",
+    "jsonpath": "{.volumeBindingMode}",
+    "equals": "Immediate",
+    "absent": true
+  }
+]

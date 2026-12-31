@@ -1,0 +1,30 @@
+[
+  {
+    "id": "w",
+    "desc": "warn label is restricted",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "resource": "namespace/{{.namespace}}",
+    "jsonpath": "{.metadata.labels.pod-security\\.kubernetes\\.io/warn}",
+    "equals": "restricted"
+  },
+  {
+    "id": "a",
+    "desc": "audit label is restricted",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "resource": "namespace/{{.namespace}}",
+    "jsonpath": "{.metadata.labels.pod-security\\.kubernetes\\.io/audit}",
+    "equals": "restricted"
+  },
+  {
+    "id": "no-bl",
+    "desc": "Baseline PSA audit label upgraded live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "resource": "namespace/{{.namespace}}",
+    "jsonpath": "{.metadata.labels.pod-security\\.kubernetes\\.io/audit}",
+    "equals": "baseline",
+    "absent": true
+  }
+]

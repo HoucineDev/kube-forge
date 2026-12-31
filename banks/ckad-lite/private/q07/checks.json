@@ -1,0 +1,31 @@
+[
+  {
+    "id": "sched",
+    "desc": "CronJob schedule updated",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "cronjob/{{.cron}}",
+    "jsonpath": "{.spec.schedule}",
+    "equals": "{{.schedule}}"
+  },
+  {
+    "id": "no-old",
+    "desc": "Stale yearly CronJob schedule removed live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "cronjob/{{.cron}}",
+    "jsonpath": "{.spec.schedule}",
+    "equals": "0 0 1 1 *",
+    "absent": true
+  },
+  {
+    "id": "struct",
+    "desc": "CronJob exists in live cluster",
+    "kind": "k8s_exists",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "cronjob/{{.cron}}"
+  }
+]

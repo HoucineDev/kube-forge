@@ -1,0 +1,28 @@
+[
+  {
+    "id": "f",
+    "desc": "Monitors /etc/shadow",
+    "kind": "file_contains",
+    "points": 3,
+    "path": "/opt/course/kf-fshd-{{.tag}}.yaml",
+    "contains": "/etc/shadow",
+    "minLines": 6
+  },
+  {
+    "id": "p",
+    "desc": "Priority is CRITICAL",
+    "kind": "file_contains",
+    "points": 3,
+    "path": "/opt/course/kf-fshd-{{.tag}}.yaml",
+    "contains": "CRITICAL"
+  },
+  {
+    "id": "no-hn",
+    "desc": "/etc/hostname removed",
+    "kind": "file_contains",
+    "points": 2,
+    "path": "/opt/course/kf-fshd-{{.tag}}.yaml",
+    "contains": "/etc/hostname",
+    "absent": true
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "im",
+    "desc": "ConfigMap is immutable",
+    "kind": "k8s_jsonpath",
+    "points": 6,
+    "namespace": "{{.namespace}}",
+    "resource": "configmap/{{.cm}}",
+    "jsonpath": "{.immutable}",
+    "equals": "true"
+  },
+  {
+    "id": "no-false",
+    "desc": "Mutable ConfigMap flag removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "configmap/{{.cm}}",
+    "jsonpath": "{.immutable}",
+    "equals": "false",
+    "absent": true
+  }
+]

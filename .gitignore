@@ -1,0 +1,9 @@
+bin/
+dist/
+web/node_modules/
+web/dist/
+.data/
+*.log
+.DS_Store
+deploy/certs/*.crt
+deploy/certs/*.pem

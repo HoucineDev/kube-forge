@@ -1,0 +1,23 @@
+[
+  {
+    "id": "dig",
+    "desc": "Image pinned by @sha256 digest",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].image}",
+    "contains": "@sha256:"
+  },
+  {
+    "id": "no-lat",
+    "desc": "Mutable :latest tag removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].image}",
+    "equals": "nginx:latest",
+    "absent": true
+  }
+]

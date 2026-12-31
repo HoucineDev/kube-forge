@@ -1,0 +1,33 @@
+[
+  {
+    "id": "st",
+    "desc": "Strategy is RollingUpdate",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.dep}}",
+    "jsonpath": "{.spec.strategy.type}",
+    "equals": "RollingUpdate"
+  },
+  {
+    "id": "mu",
+    "desc": "maxUnavailable is 0",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.dep}}",
+    "jsonpath": "{.spec.strategy.rollingUpdate.maxUnavailable}",
+    "equals": "0"
+  },
+  {
+    "id": "no-rec",
+    "desc": "Recreate strategy replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.dep}}",
+    "jsonpath": "{.spec.strategy.type}",
+    "equals": "Recreate",
+    "absent": true
+  }
+]

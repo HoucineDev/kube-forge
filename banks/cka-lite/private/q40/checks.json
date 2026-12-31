@@ -1,0 +1,23 @@
+[
+  {
+    "id": "pc",
+    "desc": "Uses system-cluster-critical",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.priorityClassName}",
+    "equals": "system-cluster-critical"
+  },
+  {
+    "id": "no-low",
+    "desc": "Low priorityClassName replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.priorityClassName}",
+    "equals": "default-low",
+    "absent": true
+  }
+]

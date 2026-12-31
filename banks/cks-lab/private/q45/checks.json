@@ -1,0 +1,23 @@
+[
+  {
+    "id": "t",
+    "desc": "Image pinned to busybox:1.37",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].image}",
+    "equals": "busybox:1.37"
+  },
+  {
+    "id": "no-lat",
+    "desc": "Mutable busybox:latest removed live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].image}",
+    "equals": "busybox:latest",
+    "absent": true
+  }
+]

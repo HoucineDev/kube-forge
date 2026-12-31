@@ -1,0 +1,23 @@
+[
+  {
+    "id": "sa",
+    "desc": "sessionAffinity is ClientIP",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "svc/{{.svc}}",
+    "jsonpath": "{.spec.sessionAffinity}",
+    "equals": "ClientIP"
+  },
+  {
+    "id": "no-none",
+    "desc": "sessionAffinity=None replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "service/{{.svc}}",
+    "jsonpath": "{.spec.sessionAffinity}",
+    "equals": "None",
+    "absent": true
+  }
+]

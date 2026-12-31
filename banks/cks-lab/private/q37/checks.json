@@ -1,0 +1,11 @@
+[
+  {
+    "id": "pe",
+    "desc": "Privilege escalation blocked",
+    "kind": "k8s_container_security",
+    "points": 6,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "contains": "noPrivilegeEscalation"
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "np",
+    "desc": "Enforces Egress NetworkPolicy",
+    "kind": "k8s_netpol_exists",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "egress-internal-only",
+    "contains": "Egress"
+  },
+  {
+    "id": "c",
+    "desc": "Restricts CIDR to 10.0.0.0/8",
+    "kind": "k8s_jsonpath",
+    "points": 3,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/egress-internal-only",
+    "jsonpath": "{.spec.egress[0].to[0].ipBlock.cidr}",
+    "equals": "10.0.0.0/8"
+  },
+  {
+    "id": "no-all",
+    "desc": "Wildcard 0.0.0.0/0 egress removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/egress-internal-only",
+    "jsonpath": "{.spec.egress[0].to[0].ipBlock.cidr}",
+    "equals": "0.0.0.0/0",
+    "absent": true
+  }
+]

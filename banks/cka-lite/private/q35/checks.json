@@ -1,0 +1,23 @@
+[
+  {
+    "id": "am",
+    "desc": "automountServiceAccountToken is false",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "sa/{{.sa}}",
+    "jsonpath": "{.automountServiceAccountToken}",
+    "equals": "false"
+  },
+  {
+    "id": "no-true",
+    "desc": "automountServiceAccountToken=true removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "serviceaccount/{{.sa}}",
+    "jsonpath": "{.automountServiceAccountToken}",
+    "equals": "true",
+    "absent": true
+  }
+]

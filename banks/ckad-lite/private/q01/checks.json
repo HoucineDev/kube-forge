@@ -1,0 +1,42 @@
+[
+  {
+    "id": "cm-val",
+    "desc": "ConfigMap key set to expected value",
+    "kind": "k8s_jsonpath",
+    "points": 3,
+    "namespace": "{{.namespace}}",
+    "resource": "configmap/{{.configmap}}",
+    "jsonpath": "{.data.{{.envKey}}}",
+    "equals": "{{.envVal}}"
+  },
+  {
+    "id": "no-legacy",
+    "desc": "Legacy drifted value removed from live ConfigMap",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "configmap/{{.configmap}}",
+    "jsonpath": "{.data.{{.envKey}}}",
+    "equals": "debug-legacy",
+    "absent": true
+  },
+  {
+    "id": "file-struct",
+    "desc": "ConfigMap exists in live cluster",
+    "kind": "k8s_exists",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "configmap/{{.configmap}}"
+  },
+  {
+    "id": "file-clean",
+    "desc": "Legacy value absent from ConfigMap data",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "configmap/{{.configmap}}",
+    "jsonpath": "{.data}",
+    "contains": "debug-legacy",
+    "absent": true
+  }
+]

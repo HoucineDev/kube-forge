@@ -1,0 +1,22 @@
+[
+  {
+    "id": "ing",
+    "desc": "Blocks Ingress",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/{{.policy}}",
+    "jsonpath": "{.spec.policyTypes[*]}",
+    "contains": "Ingress"
+  },
+  {
+    "id": "egr",
+    "desc": "Blocks Egress",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/{{.policy}}",
+    "jsonpath": "{.spec.policyTypes[*]}",
+    "contains": "Egress"
+  }
+]

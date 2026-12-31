@@ -1,0 +1,20 @@
+[
+  {
+    "id": "f",
+    "desc": "Allows approved registry",
+    "kind": "file_contains",
+    "points": 4,
+    "path": "/opt/course/kf-imgpol-{{.tag}}.yaml",
+    "contains": "{{.registry}}",
+    "minLines": 7
+  },
+  {
+    "id": "no-bad",
+    "desc": "Untrusted registry removed",
+    "kind": "file_contains",
+    "points": 2,
+    "path": "/opt/course/kf-imgpol-{{.tag}}.yaml",
+    "contains": "untrusted-community",
+    "absent": true
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "q",
+    "desc": "pods cap is 10",
+    "kind": "k8s_jsonpath",
+    "points": 6,
+    "namespace": "{{.namespace}}",
+    "resource": "resourcequota/sec-quota",
+    "jsonpath": "{.spec.hard.pods}",
+    "equals": "10"
+  },
+  {
+    "id": "no-200",
+    "desc": "Loose 200 pods quota removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "resourcequota/sec-quota",
+    "jsonpath": "{.spec.hard.pods}",
+    "equals": "200",
+    "absent": true
+  }
+]

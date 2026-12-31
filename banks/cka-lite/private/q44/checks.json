@@ -1,0 +1,22 @@
+[
+  {
+    "id": "h",
+    "desc": "Service clusterIP is None",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "svc/{{.svc}}",
+    "jsonpath": "{.spec.clusterIP}",
+    "equals": "None"
+  },
+  {
+    "id": "manifest",
+    "desc": "Headless Service exposes port 5432",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "service/{{.svc}}",
+    "jsonpath": "{.spec.ports[0].port}",
+    "equals": "5432"
+  }
+]

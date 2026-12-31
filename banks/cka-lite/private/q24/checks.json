@@ -1,0 +1,43 @@
+[
+  {
+    "id": "live-path",
+    "desc": "Liveness probe checks /healthz",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].livenessProbe.httpGet.path}",
+    "equals": "/healthz"
+  },
+  {
+    "id": "no-bad",
+    "desc": "Broken probe path removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].livenessProbe.httpGet.path}",
+    "contains": "wrong-healthz-endpoint",
+    "absent": true
+  },
+  {
+    "id": "ready-port",
+    "desc": "Readiness probe targets port 8080",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.spec.containers[0].readinessProbe.httpGet.port}",
+    "equals": "8080"
+  },
+  {
+    "id": "phase",
+    "desc": "Pod stays Running",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "pod/{{.pod}}",
+    "jsonpath": "{.status.phase}",
+    "equals": "Running"
+  }
+]

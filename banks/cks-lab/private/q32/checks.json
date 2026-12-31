@@ -1,0 +1,23 @@
+[
+  {
+    "id": "c",
+    "desc": "Drops ALL capabilities",
+    "kind": "k8s_jsonpath",
+    "points": 6,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.dep}}",
+    "jsonpath": "{.spec.template.spec.containers[0].securityContext.capabilities.drop[0]}",
+    "equals": "ALL"
+  },
+  {
+    "id": "no-mk",
+    "desc": "Weak MKNOD-only drop replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 1,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.dep}}",
+    "jsonpath": "{.spec.template.spec.containers[0].securityContext.capabilities.drop[0]}",
+    "equals": "MKNOD",
+    "absent": true
+  }
+]

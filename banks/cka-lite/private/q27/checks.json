@@ -1,0 +1,23 @@
+[
+  {
+    "id": "s",
+    "desc": "CronJob is unsuspended",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "cronjob/{{.cj}}",
+    "jsonpath": "{.spec.suspend}",
+    "equals": "false"
+  },
+  {
+    "id": "no-true",
+    "desc": "CronJob suspend=true removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "cronjob/{{.cj}}",
+    "jsonpath": "{.spec.suspend}",
+    "equals": "true",
+    "absent": true
+  }
+]

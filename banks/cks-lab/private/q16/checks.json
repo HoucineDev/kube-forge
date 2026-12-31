@@ -1,0 +1,21 @@
+[
+  {
+    "id": "eg",
+    "desc": "Enforces Egress NetworkPolicy",
+    "kind": "k8s_netpol_exists",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "dns-only-egress",
+    "contains": "Egress"
+  },
+  {
+    "id": "p",
+    "desc": "Allows port 53",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "networkpolicy/dns-only-egress",
+    "jsonpath": "{.spec.egress[0].ports[0].port}",
+    "equals": "53"
+  }
+]

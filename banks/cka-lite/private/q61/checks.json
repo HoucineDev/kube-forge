@@ -1,0 +1,23 @@
+[
+  {
+    "id": "tk",
+    "desc": "topologyKey is kubernetes.io/hostname",
+    "kind": "k8s_jsonpath",
+    "points": 5,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.dep}}",
+    "jsonpath": "{.spec.template.spec.topologySpreadConstraints[0].topologyKey}",
+    "equals": "kubernetes.io/hostname"
+  },
+  {
+    "id": "no-bad",
+    "desc": "Invalid topologyKey removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "deployment/{{.dep}}",
+    "jsonpath": "{.spec.template.spec.topologySpreadConstraints[0].topologyKey}",
+    "equals": "wrong-key",
+    "absent": true
+  }
+]

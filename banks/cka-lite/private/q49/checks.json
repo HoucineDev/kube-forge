@@ -1,0 +1,32 @@
+[
+  {
+    "id": "gw",
+    "desc": "Attached to forge-gw",
+    "kind": "k8s_gateway_route",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "{{.route}}",
+    "equals": "forge-gw"
+  },
+  {
+    "id": "p",
+    "desc": "Matches required PathPrefix",
+    "kind": "k8s_jsonpath",
+    "points": 3,
+    "namespace": "{{.namespace}}",
+    "resource": "httproute/{{.route}}",
+    "jsonpath": "{.spec.rules[0].matches[0].path.value}",
+    "equals": "{{.path}}"
+  },
+  {
+    "id": "no-dep",
+    "desc": "Deprecated route path removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "httproute/{{.route}}",
+    "jsonpath": "{.spec.rules[0].matches[0].path.value}",
+    "equals": "/deprecated",
+    "absent": true
+  }
+]

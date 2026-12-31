@@ -1,0 +1,20 @@
+[
+  {
+    "id": "psa",
+    "desc": "PSA enforce is restricted",
+    "kind": "k8s_psa_enforced",
+    "points": 6,
+    "namespace": "{{.namespace}}",
+    "equals": "restricted"
+  },
+  {
+    "id": "no-priv",
+    "desc": "Privileged PSA enforce label removed live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "resource": "namespace/{{.namespace}}",
+    "jsonpath": "{.metadata.labels.pod-security\\.kubernetes\\.io/enforce}",
+    "equals": "privileged",
+    "absent": true
+  }
+]

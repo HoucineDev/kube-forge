@@ -1,0 +1,31 @@
+[
+  {
+    "id": "pvc-exists",
+    "desc": "PVC exists",
+    "kind": "k8s_exists",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pvc/{{.pvc}}"
+  },
+  {
+    "id": "pvc-size",
+    "desc": "Requests correct storage size",
+    "kind": "k8s_jsonpath",
+    "points": 4,
+    "namespace": "{{.namespace}}",
+    "resource": "pvc/{{.pvc}}",
+    "jsonpath": "{.spec.resources.requests.storage}",
+    "equals": "{{.size}}"
+  },
+  {
+    "id": "no-old",
+    "desc": "Undersized 256Mi request replaced live",
+    "kind": "k8s_jsonpath",
+    "points": 2,
+    "namespace": "{{.namespace}}",
+    "resource": "pvc/{{.pvc}}",
+    "jsonpath": "{.spec.resources.requests.storage}",
+    "equals": "256Mi",
+    "absent": true
+  }
+]
