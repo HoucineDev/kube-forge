@@ -16,6 +16,7 @@
 - Fixed a dead Gateway API documentation link.
 
 ### Profiles
+- **Stable node name:** the k3s node is now always `kf-node`. Before, every `down`/`up` registered a new node and left the previous one behind as `NotReady`; leftover stale nodes are removed at startup.
 - **`full` profile:** no longer hides the built web UI behind an empty host mount. It still creates no cluster, so it is marked experimental and removed from the installer menus.
 
 ### Fork

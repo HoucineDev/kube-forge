@@ -42,4 +42,26 @@ if [ -n "${KUBECONFIG:-}" ] && [ -f /etc/kube-forge/gateway-api.yaml ]; then
   ) &
 fi
 
+# Remove stale nodes left in a persisted datastore by an earlier k3s container whose node name
+# differed. Only nodes that are not Ready are removed, and only once another node is Ready.
+if [ -n "${KUBECONFIG:-}" ]; then
+  (
+    node_states() {
+      kubectl --kubeconfig "$KUBECONFIG" get nodes \
+        -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.status.conditions[?(@.type=="Ready")].status}{"\n"}{end}' 2>/dev/null
+    }
+    for _ in $(seq 1 60); do
+      if node_states | grep -q ' True$'; then
+        node_states | awk '$2 != "True" {print $1}' | while read -r stale; do
+          [ -n "$stale" ] || continue
+          echo "[kf-server] removing stale node $stale"
+          kubectl --kubeconfig "$KUBECONFIG" delete node "$stale" --wait=false >/dev/null 2>&1 || true
+        done
+        break
+      fi
+      sleep 2
+    done
+  ) &
+fi
+
 exec /usr/local/bin/kf-server

@@ -7,6 +7,9 @@ services:
     command:
       - server
       - --disable=traefik
+      # Fixed node name: the default is the container hostname, which changes every time the
+      # container is recreated and leaves a stale NotReady node behind in the persisted datastore.
+      - --node-name=kf-node
       - --write-kubeconfig-mode=644
       - --tls-san=k3s
       - --tls-san=127.0.0.1
