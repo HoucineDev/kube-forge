@@ -377,14 +377,12 @@ if (-not $Profile) {
   Write-Host ""
   Step "Step 4/4: Choose what to start now"
   Write-Host "    1) lite  — k3s + xterm.js + noVNC desktop (http://localhost:8090)" -ForegroundColor White
-  Write-Host "    2) full  — kind multi-node Kubernetes cluster"
-  Write-Host "    3) dev   — local Go/CLI mode (no containers needed)"
-  Write-Host "    4) none  — finish installation without starting [default]"
-  $pickLaunch = Read-Host "  Select [1-4] (default 4)"
+  Write-Host "    2) dev   — local Go/CLI mode (no containers needed)"
+  Write-Host "    3) none  — finish installation without starting [default]"
+  $pickLaunch = Read-Host "  Select [1-3] (default 3)"
   switch ($pickLaunch) {
     "1" { $Profile = "lite" }
-    "2" { $Profile = "full" }
-    "3" { $Profile = "dev" }
+    "2" { $Profile = "dev" }
     default { $Profile = "none" }
   }
 }
@@ -417,7 +415,6 @@ Write-Host "`nInstallation complete!" -ForegroundColor Green
 Write-Host "`n  Run anytime:" -ForegroundColor White
 Write-Host "    kube-forge doctor" -ForegroundColor Cyan
 Write-Host "    kube-forge up                  (lite: k3s + desktop)" -ForegroundColor Cyan
-Write-Host "    kube-forge up --profile full   (kind multi-node)" -ForegroundColor Cyan
 Write-Host "    kube-forge dev                 (local Go, no containers)" -ForegroundColor Cyan
 Write-Host "    http://localhost:8090`n" -ForegroundColor White
 Write-Host "  (Open a new PowerShell window if 'kube-forge' isn't on PATH yet.)" -ForegroundColor DarkGray

@@ -15,6 +15,9 @@
 - Lab fixes found by live verification: `ckad-lite` q06, q15, q16; `cka-lite` q06, q07, q21, q22, q40, q60; `cks-lab` q32; literal newlines in `jsonpath` output templates in 9 solutions.
 - Fixed a dead Gateway API documentation link.
 
+### Profiles
+- **`full` profile:** no longer hides the built web UI behind an empty host mount. It still creates no cluster, so it is marked experimental and removed from the installer menus.
+
 ### Fork
 - Installers, updater and docs point at `HoucineDev/kube-forge`; upstream Homebrew/Scoop/WASM-demo references and the `dev` channel removed; Podman removed from the Linux installer menu (the launcher needs the `docker` CLI); new banner.
 

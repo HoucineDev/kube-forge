@@ -87,7 +87,7 @@ python3 scripts/live_lab_check.py ckad-lite   # with `./kf up` running: seed, so
 ```bash
 ./kf up                 # lite profile (k3s + Gateway API + xterm.js + noVNC Firefox)
 ./kf up --profile apple # native Apple Silicon macOS 26+ container CLI
-./kf up --profile full  # multi-node kind + noVNC desktop
+./kf up --profile full  # experimental: app only, no cluster yet (labs cannot be graded)
 ./kf topology-up        # multi-service gateway/app/postgres/prometheus compose stack
 ./kf update             # fast-forward OTA update with bank validation & rollback
 ```

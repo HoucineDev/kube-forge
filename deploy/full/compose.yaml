@@ -1,4 +1,5 @@
-# Optional multi-node kind + classic desktop profile (for machines with 12-16 GB RAM).
+# EXPERIMENTAL multi-node profile: starts the app and a Docker-in-Docker host, but does not
+# create a cluster yet, so hands-on labs cannot be seeded or graded. Use the lite profile.
 # Use: ./kf up --profile full
 name: kube-forge-full
 services:
@@ -33,7 +34,6 @@ services:
       KF_STATIC_DIR: "/app/web/dist"
     volumes:
       - ../../banks:/app/banks:ro
-      - ../../web/dist:/app/web/dist:ro
     ports:
       - "127.0.0.1:8090:8090"
     networks: [examnet]

@@ -293,7 +293,11 @@ case "$cmd" in
     export KF_CHANNEL="$(git rev-parse --abbrev-ref HEAD 2>/dev/null | grep -q '^dev$' && echo nightly || echo stable)"
     export KF_BUILT_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     if [ "$profile" = "full" ]; then
+      echo "WARNING: the 'full' profile is experimental. It starts the app without a Kubernetes" >&2
+      echo "         cluster, so hands-on labs cannot be seeded or graded. Use 'kube-forge up' (lite)." >&2
       compose -f deploy/full/compose.yaml up -d --build
+      echo "kube-forge (full, no cluster) started at http://localhost:8090"
+      exit 0
     else
       compose -f deploy/k3s/compose.yaml up -d --build
     fi

@@ -490,26 +490,22 @@ ART
       printf "    1) %blite%b   — k3s + xterm.js + noVNC desktop (http://localhost:8090)\n" "${BOLD}" "${RESET}"
       if [ "$OS" = "Darwin" ] && [ "$ARCH" = "arm64" ]; then
         printf "    2) %bapple%b  — macOS native Apple container Kubernetes cluster\n" "${BOLD}" "${RESET}"
-        printf "    3) %bfull%b   — kind multi-node Kubernetes cluster\n" "${BOLD}" "${RESET}"
-        printf "    4) %bdev%b    — local Go/CLI mode (no containers needed)\n" "${BOLD}" "${RESET}"
-        printf "    5) %bnone%b   — finish installation without starting\n" "${BOLD}" "${RESET}"
-        pick_launch="$(prompt_tty "  Select [1-5] (default 5): ")"
-        case "${pick_launch:-5}" in
-          1) LAUNCH_MODE="lite" ;;
-          2) LAUNCH_MODE="apple" ;;
-          3) LAUNCH_MODE="full" ;;
-          4) LAUNCH_MODE="dev" ;;
-          *) LAUNCH_MODE="none" ;;
-        esac
-      else
-        printf "    2) %bfull%b   — kind multi-node Kubernetes cluster\n" "${BOLD}" "${RESET}"
         printf "    3) %bdev%b    — local Go/CLI mode (no containers needed)\n" "${BOLD}" "${RESET}"
         printf "    4) %bnone%b   — finish installation without starting\n" "${BOLD}" "${RESET}"
         pick_launch="$(prompt_tty "  Select [1-4] (default 4): ")"
         case "${pick_launch:-4}" in
           1) LAUNCH_MODE="lite" ;;
-          2) LAUNCH_MODE="full" ;;
+          2) LAUNCH_MODE="apple" ;;
           3) LAUNCH_MODE="dev" ;;
+          *) LAUNCH_MODE="none" ;;
+        esac
+      else
+        printf "    2) %bdev%b    — local Go/CLI mode (no containers needed)\n" "${BOLD}" "${RESET}"
+        printf "    3) %bnone%b   — finish installation without starting\n" "${BOLD}" "${RESET}"
+        pick_launch="$(prompt_tty "  Select [1-3] (default 3): ")"
+        case "${pick_launch:-3}" in
+          1) LAUNCH_MODE="lite" ;;
+          2) LAUNCH_MODE="dev" ;;
           *) LAUNCH_MODE="none" ;;
         esac
       fi
@@ -555,7 +551,6 @@ ART
   printf "    %bkube-forge doctor%b\n" "${CYAN}" "${RESET}"
   printf "    %bkube-forge up%b                   (lite: k3s + desktop)\n" "${CYAN}" "${RESET}"
   printf "    %bkube-forge up --profile apple%b   (macOS native container)\n" "${CYAN}" "${RESET}"
-  printf "    %bkube-forge up --profile full%b    (kind multi-node)\n" "${CYAN}" "${RESET}"
   printf "    %bkube-forge dev%b                  (local Go, no containers)\n" "${CYAN}" "${RESET}"
   printf "    %bhttp://localhost:8090%b\n\n" "${BOLD}" "${RESET}"
   printf "  (Open a new terminal tab if 'kube-forge' isn't on PATH yet.)\n"
